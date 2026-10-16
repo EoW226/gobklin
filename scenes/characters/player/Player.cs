@@ -7,12 +7,12 @@ public partial class Player : CharacterBody3D
     private const float MaxAngleLookUp = 1.3F;
     private const float MaxAngleLookDown = -1.3F;
 
-    [Export] public float Acceleration { get; set; }
-    [Export] public float JumpForce { get; set; }
-    [Export] public float Gravity { get; set; }
-    [Export] public float MouseSensitivity { get; set; }
-    [Export] public float RunSpeed { get; set; }
-    [Export] public float WalkSpeed { get; set; }
+    [Export] public float Acceleration { get; set; } = 20.0f;
+    [Export] public float JumpForce { get; set; } = 4.5f;
+    [Export] public float Gravity { get; set; } = 9.8f;
+    [Export] public float MouseSensitivity { get; set; } = 0.002f;
+    [Export] public float RunSpeed { get; set; } = 5.0f;
+    [Export] public float WalkSpeed { get; set; } = 3.0f;
 
     private Camera3D _camera;
     private Vector2 _inputDir = Vector2.Zero;
@@ -22,15 +22,15 @@ public partial class Player : CharacterBody3D
     {
         _camera = GetNode<Camera3D>("%Camera3D");
 
-        var xrInterface = XRServer.FindInterface("OpenXR");
-        _xrActive = xrInterface != null && xrInterface.IsInitialized();
+        // The child XR controller selects the camera before the parent's _Ready runs.
+        _xrActive = GetNode<XRCharacterController>("XROrigin3D").IsXRActive;
         if (!_xrActive)
         {
             Input.MouseMode = Input.MouseModeEnum.Captured;
         }
     }
 
-    public override void _Process(double delta)
+    public override void _PhysicsProcess(double delta)
     {
         _inputDir = Input.GetVector(
             "strafe_left",
@@ -38,12 +38,8 @@ public partial class Player : CharacterBody3D
             "backward",
             "forward"
         );
-    }
-
-    public override void _PhysicsProcess(double delta)
-    {
         CheckJumpInput();
-        ProcessGravity();
+        ProcessGravity((float)delta);
 
         Vector3 input3DSpace = new Vector3(
             _inputDir.X,
@@ -124,13 +120,13 @@ public partial class Player : CharacterBody3D
         }
     }
 
-    private void ProcessGravity()
+    private void ProcessGravity(float delta)
     {
         if (!IsOnFloor())
         {
             Velocity = new Vector3(
                 Velocity.X,
-                Velocity.Y - Gravity,
+                Velocity.Y - Gravity * delta,
                 Velocity.Z
             );
         }

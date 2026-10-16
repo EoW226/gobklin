@@ -6,6 +6,7 @@ using System.Collections.Generic;
 public partial class XRCharacterController : XROrigin3D
 {
     private XRInterface _xrInterface;
+    public bool IsXRActive { get; private set; }
     /// <summary>
     /// Distance the player can deviate before fading starts.
     /// </summary>
@@ -48,28 +49,6 @@ public partial class XRCharacterController : XROrigin3D
 
     public override void _Ready()
     {
-        _xrInterface = XRServer.FindInterface("OpenXR");
-        if (_xrInterface != null && _xrInterface.IsInitialized())
-        {
-            GD.Print("OpenXR initialized successfully");
-
-            // Turn off v-sync!
-            DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
-
-            // Change our main viewport to output to the HMD
-            GetViewport().UseXR = true;
-
-            // Do not let the desktop spectator camera compete with the tracked XR camera.
-            var desktopCamera = GetNodeOrNull<Camera3D>("../Camera3D");
-            if (desktopCamera != null)
-            {
-                desktopCamera.Current = false;
-            }
-        }
-        else
-        {
-            GD.Print("OpenXR not initialized, please check if your headset is connected");
-        }
         if (Engine.IsEditorHint())
         {
             return;
@@ -77,11 +56,30 @@ public partial class XRCharacterController : XROrigin3D
 
         _characterBody = GetParent() as CharacterBody3D;
         _camera = GetNodeOrNull<XRCamera3D>("XRCamera3D");
+        var desktopCamera = GetNodeOrNull<Camera3D>("../Camera3D");
+        _xrInterface = XRServer.FindInterface("OpenXR");
+        IsXRActive = _xrInterface != null && _xrInterface.IsInitialized();
+        GetViewport().UseXR = IsXRActive;
+        SetPhysicsProcess(IsXRActive);
+        if (IsXRActive)
+        {
+            GD.Print("OpenXR initialized successfully");
+
+            // Turn off v-sync!
+            DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
+
+            _camera?.MakeCurrent();
+        }
+        else
+        {
+            GD.Print("OpenXR unavailable: using desktop mouse and keyboard controls.");
+            desktopCamera?.MakeCurrent();
+        }
     }
 
     public override void _PhysicsProcess(double delta)
     {
-        if (Engine.IsEditorHint())
+        if (Engine.IsEditorHint() || !IsXRActive)
         {
             return;
         }
@@ -112,17 +110,8 @@ public partial class XRCharacterController : XROrigin3D
         // 6. Counter-shift XROrigin in the opposite direction
         Position -= deltaMovement;
 
-        // 7. Rotate the CharacterBody horizontally to face the same way as the headset
-        Vector3 forward = cameraTransform.Basis.Z * new Vector3(1.0f, 0.0f, 1.0f);
-        Transform3D rotationTransform = Transform3D.Identity.LookingAt(forward, Vector3.Up, true);
-
-        // In C#, modify and reassign the struct to avoid CS1612
-        Transform3D bodyTransform = _characterBody.Transform;
-        bodyTransform.Basis = rotationTransform.Basis;
-        _characterBody.Transform = bodyTransform;
-
-        // 8. Apply inverse rotation to XROrigin to maintain orientation consistency
-        Transform = rotationTransform.Inverse() * Transform;
+        // The upright capsule is rotationally symmetric. Keep the body basis stable
+        // and let XR tracking supply head rotation without a yaw feedback loop.
 
         // 9. Anti-clipping: Calculate distance between physical head and collided body
         float distance = (_characterBody.GlobalPosition - newPosition).Length();
