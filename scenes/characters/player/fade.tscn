@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://cru6q34ij7gqu"]
+
+[ext_resource type="Script" uid="uid://d30vx1elf6gwb" path="res://scenes/characters/player/FadeEffect.cs" id="1_og3qr"]
+
+[node name="fade" type="Node3D" unique_id=643418247]
+script = ExtResource("1_og3qr")
