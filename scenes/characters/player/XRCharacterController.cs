@@ -5,8 +5,7 @@ using System.Collections.Generic;
 [GlobalClass]
 public partial class XRCharacterController : XROrigin3D
 {
-	 private XRInterface _xrInterface;
-	 private Camera3D _camera1;
+    private XRInterface _xrInterface;
     /// <summary>
     /// Distance the player can deviate before fading starts.
     /// </summary>
@@ -49,11 +48,8 @@ public partial class XRCharacterController : XROrigin3D
 
     public override void _Ready()
     {
-		 _camera1 = GetNode<Camera3D>("%Camera3D");
-
-        Input.MouseMode = Input.MouseModeEnum.Captured;
-         _xrInterface = XRServer.FindInterface("OpenXR");
-        if(_xrInterface != null && _xrInterface.IsInitialized())
+        _xrInterface = XRServer.FindInterface("OpenXR");
+        if (_xrInterface != null && _xrInterface.IsInitialized())
         {
             GD.Print("OpenXR initialized successfully");
 
@@ -62,6 +58,13 @@ public partial class XRCharacterController : XROrigin3D
 
             // Change our main viewport to output to the HMD
             GetViewport().UseXR = true;
+
+            // Do not let the desktop spectator camera compete with the tracked XR camera.
+            var desktopCamera = GetNodeOrNull<Camera3D>("../Camera3D");
+            if (desktopCamera != null)
+            {
+                desktopCamera.Current = false;
+            }
         }
         else
         {

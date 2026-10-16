@@ -16,12 +16,18 @@ public partial class Player : CharacterBody3D
 
     private Camera3D _camera;
     private Vector2 _inputDir = Vector2.Zero;
+    private bool _xrActive;
 
     public override void _Ready()
     {
         _camera = GetNode<Camera3D>("%Camera3D");
 
-        Input.MouseMode = Input.MouseModeEnum.Captured;
+        var xrInterface = XRServer.FindInterface("OpenXR");
+        _xrActive = xrInterface != null && xrInterface.IsInitialized();
+        if (!_xrActive)
+        {
+            Input.MouseMode = Input.MouseModeEnum.Captured;
+        }
     }
 
     public override void _Process(double delta)
@@ -44,13 +50,9 @@ public partial class Player : CharacterBody3D
             0,
             -_inputDir.Y
         );
-        GD.Print(input3DSpace);
-
         float targetSpeed = Input.IsActionPressed("run")
             ? RunSpeed
             : WalkSpeed;
-        GD.Print(targetSpeed);
-
         Vector3 desiredVelocity =
             Transform.Basis * input3DSpace * targetSpeed;
 
@@ -86,6 +88,11 @@ public partial class Player : CharacterBody3D
 
     public override void _Input(InputEvent @event)
     {
+        if (_xrActive)
+        {
+            return;
+        }
+
         if (@event is InputEventMouseMotion mouseMotion)
         {
             RotateY(-mouseMotion.Relative.X * MouseSensitivity);
