@@ -12,6 +12,8 @@ height = 1.7
 transparency = 1
 albedo_color = Color(1, 1, 1, 0.35686275)
 
+[sub_resource type="SphereMesh" id="SphereMesh_grdoj"]
+
 [node name="Player" type="CharacterBody3D" unique_id=1329737805]
 transform = Transform3D(1, 0, 0, 0, 0.9999998, 0, 0, 0, 0.9999999, 0, 0, 0)
 script = ExtResource("1_7uws0")
@@ -44,5 +46,13 @@ near = 0.001
 [node name="LeftHand" type="XRController3D" parent="XROrigin3D" unique_id=1694062]
 tracker = &"left_hand"
 
+[node name="MeshInstance3D" type="MeshInstance3D" parent="XROrigin3D/LeftHand" unique_id=493100512]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+mesh = SubResource("SphereMesh_grdoj")
+
 [node name="RightHand" type="XRController3D" parent="XROrigin3D" unique_id=604284715]
 tracker = &"right_hand"
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="XROrigin3D/RightHand" unique_id=2022271657]
+transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+mesh = SubResource("SphereMesh_grdoj")
