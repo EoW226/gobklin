@@ -36,3 +36,13 @@ unique_name_in_owner = true
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 current = true
 near = 0.001
+
+[node name="XROrigin3D" type="XROrigin3D" parent="." unique_id=208273646]
+
+[node name="XRCamera3D" type="XRCamera3D" parent="XROrigin3D" unique_id=851901416]
+
+[node name="LeftHand" type="XRController3D" parent="XROrigin3D" unique_id=1694062]
+tracker = &"left_hand"
+
+[node name="RightHand" type="XRController3D" parent="XROrigin3D" unique_id=604284715]
+tracker = &"right_hand"
