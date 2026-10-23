@@ -11,6 +11,7 @@ height = 1.7
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ngkw7"]
 transparency = 1
+cull_mode = 2
 albedo_color = Color(1, 1, 1, 0.35686275)
 
 [sub_resource type="SphereMesh" id="SphereMesh_grdoj"]
