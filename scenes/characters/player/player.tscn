@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://ddye7q6tqav7c" path="res://scenes/characters/player/Player.cs" id="1_7uws0"]
 [ext_resource type="Script" uid="uid://srgbt3f6l7h4" path="res://scenes/characters/player/XRCharacterController.cs" id="2_686vu"]
+[ext_resource type="PackedScene" uid="uid://cru6q34ij7gqu" path="res://scenes/characters/player/fade.tscn" id="3_686vu"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_bcx1r"]
 margin = 0.3
@@ -35,10 +36,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 current = true
 near = 0.001
 
-[node name="XROrigin3D" type="XROrigin3D" parent="." unique_id=208273646]
+[node name="XROrigin3D" type="XROrigin3D" parent="." unique_id=208273646 node_paths=PackedStringArray("FadeEffect")]
 script = ExtResource("2_686vu")
+FadeEffect = NodePath("XRCamera3D/fade")
 
 [node name="XRCamera3D" type="XRCamera3D" parent="XROrigin3D" unique_id=851901416]
+
+[node name="fade" parent="XROrigin3D/XRCamera3D" unique_id=643418247 instance=ExtResource("3_686vu")]
 
 [node name="LeftHand" type="XRController3D" parent="XROrigin3D" unique_id=1694062]
 tracker = &"left_hand"

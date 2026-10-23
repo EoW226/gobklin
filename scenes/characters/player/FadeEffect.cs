@@ -12,19 +12,37 @@ public partial class FadeEffect : Node3D
         get => _fade;
         set
         {
-            _fade = value;
-            if (IsInsideTree())
+
+            // Skip redundant updates when value hasn't changed
+            if (Mathf.IsEqualApprox(_fade, value))
             {
-                UpdateFade();
+                return;
             }
+            _fade = value;
+            UpdateFade();
         }
     }
 
+    [Export]
     private MeshInstance3D _meshInstance3D;
+    private ShaderMaterial _shaderMaterial;
 
     public override void _Ready()
     {
-        _meshInstance3D = GetNodeOrNull<MeshInstance3D>("MeshInstance3D");
+        if (_meshInstance3D == null)
+        {
+            _meshInstance3D = GetNodeOrNull<MeshInstance3D>("MeshInstance3D");
+        }
+
+        if (_meshInstance3D != null)
+        {
+            _shaderMaterial = _meshInstance3D.MaterialOverride as ShaderMaterial;
+            if (_shaderMaterial == null)
+            {
+                _shaderMaterial = _meshInstance3D.GetActiveMaterial(0) as ShaderMaterial;
+            }
+        }
+
         UpdateFade();
     }
 
@@ -32,11 +50,7 @@ public partial class FadeEffect : Node3D
     {
         if (_meshInstance3D == null)
         {
-            _meshInstance3D = GetNodeOrNull<MeshInstance3D>("MeshInstance3D");
-            if (_meshInstance3D == null)
-            {
-                return;
-            }
+            return;
         }
 
         if (_fade <= 0.0f)
@@ -47,13 +61,13 @@ public partial class FadeEffect : Node3D
         {
             _meshInstance3D.Visible = true;
 
-            var mat = _meshInstance3D.MaterialOverride as ShaderMaterial;
-            if (mat == null)
+            // Lazy lookup in case _Ready hasn't cached it yet (e.g., in [Tool] mode)
+            if (_shaderMaterial == null)
             {
-                mat = _meshInstance3D.GetActiveMaterial(0) as ShaderMaterial;
+                _shaderMaterial = (_meshInstance3D.MaterialOverride ?? _meshInstance3D.GetActiveMaterial(0)) as ShaderMaterial;
             }
 
-            mat?.SetShaderParameter("alpha", _fade);
+            _shaderMaterial?.SetShaderParameter("alpha", _fade);
         }
     }
 }

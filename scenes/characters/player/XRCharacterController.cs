@@ -114,17 +114,23 @@ public partial class XRCharacterController : XROrigin3D
         // 7. Determine forward vector on horizontal plane (flatten Y)
         Vector3 forward = cameraTransform.Basis.Z * new Vector3(1.0f, 0.0f, 1.0f);
 
-        // Create a pure rotation transform looking along forward vector
-        cameraTransform.Origin = Vector3.Zero;
-        Transform3D rotationTransform = cameraTransform.LookingAt(forward, Vector3.Up, true);
 
-        // 8. Apply this rotation to our CharacterBody's basis
-        // (Node3D exposes .Basis directly in Godot C#)
-        _characterBody.Basis = rotationTransform.Basis * _characterBody.Basis;
+        // Skip rotation if looking straight up/down
+        if (forward.LengthSquared() > 0.0001f)
+        {
 
-        // Apply the inverse rotation to our origin
-        Transform = rotationTransform.Inverse() * Transform;
+            // Create a pure rotation transform looking along forward vector
+            cameraTransform.Origin = Vector3.Zero;
+            Transform3D rotationTransform = cameraTransform.LookingAt(forward, Vector3.Up, true);
 
+            // 8. Apply this rotation to our CharacterBody's basis
+            _characterBody.Basis = rotationTransform.Basis * _characterBody.Basis;
+
+            // Apply the inverse rotation to our origin
+            Transform = rotationTransform.Inverse() * Transform;
+
+
+        }
         // 9. Anti-clipping: Calculate distance between physical head and collided body
         float distance = (_characterBody.GlobalPosition - newPosition).Length();
 
