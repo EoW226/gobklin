@@ -42,16 +42,16 @@ public partial class Player : CharacterBody3D
         CheckJumpInput();
         ProcessGravity((float)delta);
 
+        if (_xrActive && MovementController != null)
+        {
+            _inputDir = MovementController.GetVector2("movement");
+        }
+
         Vector3 input3DSpace = new Vector3(
             _inputDir.X,
             0,
             -_inputDir.Y
         );
-
-        if (MovementController != null)
-        {
-            _inputDir = MovementController.GetVector2("movement") * new Vector2(1.0f, 1.0f);
-        }
 
         float targetSpeed = Input.IsActionPressed("run")
             ? RunSpeed
