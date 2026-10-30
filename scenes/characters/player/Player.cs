@@ -13,6 +13,7 @@ public partial class Player : CharacterBody3D
     [Export] public float MouseSensitivity { get; set; } = 0.002f;
     [Export] public float RunSpeed { get; set; } = 5.0f;
     [Export] public float WalkSpeed { get; set; } = 3.0f;
+    [Export] public XRController3D MovementController { get; set; }
 
     private Camera3D _camera;
     private Vector2 _inputDir = Vector2.Zero;
@@ -46,6 +47,12 @@ public partial class Player : CharacterBody3D
             0,
             -_inputDir.Y
         );
+
+        if (MovementController != null)
+        {
+            _inputDir = MovementController.GetVector2("movement") * new Vector2(1.0f, 1.0f);
+        }
+
         float targetSpeed = Input.IsActionPressed("run")
             ? RunSpeed
             : WalkSpeed;
