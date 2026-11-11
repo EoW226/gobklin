@@ -5,7 +5,7 @@ using System.Collections.Generic;
 [GlobalClass]
 public partial class XRCharacterController : XROrigin3D
 {
-    private XRInterface _xrInterface;
+    private OpenXRInterface _xrInterface;
     public bool IsXRActive { get; private set; }
     /// <summary>
     /// Distance the player can deviate before fading starts.
@@ -19,6 +19,14 @@ public partial class XRCharacterController : XROrigin3D
     [Export(PropertyHint.Range, "0.01,1.0,0.01,suffix:m")]
     public float FadeDistance { get; set; } = 0.2f;
 
+    /// <summary>
+    /// Target height of the player's eyes above the character's feet, in meters.
+    /// </summary>
+    [Export(PropertyHint.Range, "0.5,2.0,0.01,suffix:m")]
+    public float HeadHeight { get; set; } = 1.6f;
+    [Export]
+    public bool AutoCalibrateHeight = true;
+    public bool CalibratedHeight { get; private set; }
     /// <summary>
     /// Reference to the FadeEffect node.
     /// </summary>
@@ -47,6 +55,43 @@ public partial class XRCharacterController : XROrigin3D
         return warnings.ToArray();
     }
 
+    public void _CalibrateHeight()
+    {
+        XRPositionalTracker headTracker = XRServer.GetTracker("head") as XRPositionalTracker;
+        if (headTracker == null)
+        {
+            return;
+        }
+        XRPose headPose = headTracker.GetPose("default");
+        if (headPose == null || !headPose.HasTrackingData)
+        {
+            return;
+        }
+        Transform3D headTransform = headPose.GetAdjustedTransform();
+        float trackedHeadHeight = headTransform.Origin.Y;
+        float heightAdjustment = HeadHeight - trackedHeadHeight;
+        Vector3 position = Position;
+        position.Y = heightAdjustment;
+        Position = position;
+        CalibratedHeight = true;
+    }
+    private void _onSessionVisible()
+    {
+        if (AutoCalibrateHeight && !CalibratedHeight)
+        {
+            _CalibrateHeight();
+        }
+    }
+
+    private void _onPoseRecentered()
+    {
+        if (AutoCalibrateHeight)
+        {
+            CalibratedHeight = false;
+            _CalibrateHeight();
+        }
+    }
+
     public override void _Ready()
     {
         if (Engine.IsEditorHint())
@@ -57,7 +102,7 @@ public partial class XRCharacterController : XROrigin3D
         _characterBody = GetParent() as CharacterBody3D;
         _camera = GetNodeOrNull<XRCamera3D>("XRCamera3D");
         var desktopCamera = GetNodeOrNull<Camera3D>("../Camera3D");
-        _xrInterface = XRServer.FindInterface("OpenXR");
+        _xrInterface = XRServer.FindInterface("OpenXR") as OpenXRInterface;
         IsXRActive = _xrInterface != null && _xrInterface.IsInitialized();
         GetViewport().UseXR = IsXRActive;
         SetPhysicsProcess(IsXRActive);
@@ -69,11 +114,27 @@ public partial class XRCharacterController : XROrigin3D
             DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Disabled);
 
             _camera?.MakeCurrent();
+            _xrInterface.SessionVisible += _onSessionVisible;
+            _xrInterface.PoseRecentered += _onPoseRecentered;
+            if (AutoCalibrateHeight)
+            {
+                _CalibrateHeight();
+            }
         }
         else
         {
             GD.Print("OpenXR unavailable: using desktop mouse and keyboard controls.");
             desktopCamera?.MakeCurrent();
+        }
+
+    }
+
+    public override void _ExitTree()
+    {
+        if (_xrInterface != null)
+        {
+            _xrInterface.SessionVisible -= _onSessionVisible;
+            _xrInterface.PoseRecentered -= _onPoseRecentered;
         }
     }
 
@@ -88,6 +149,11 @@ public partial class XRCharacterController : XROrigin3D
         if (_characterBody == null || _camera == null)
         {
             return;
+        }
+
+        if (AutoCalibrateHeight && !CalibratedHeight)
+        {
+            _CalibrateHeight();
         }
 
         // 1. Obtain camera transform in the local space of the CharacterBody3D
