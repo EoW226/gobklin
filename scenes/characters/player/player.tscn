@@ -58,3 +58,5 @@ tracker = &"right_hand"
 [node name="MeshInstance3D2" type="MeshInstance3D" parent="XROrigin3D/RightHand" unique_id=2022271657]
 transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
 mesh = SubResource("SphereMesh_grdoj")
+
+[node name="FloorRayCast" type="RayCast3D" parent="." unique_id=267733145]

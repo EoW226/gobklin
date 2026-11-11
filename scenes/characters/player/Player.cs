@@ -1,4 +1,5 @@
 
+using System;
 using Godot;
 
 [Tool]
@@ -19,12 +20,58 @@ public partial class Player : CharacterBody3D
     [Export] public float UpperBodyRadius = .3f;
     [Export] public float UpperBodyHeadOffset = .2f;
 
+    [ExportGroup] ("PID", "pid_")
+    [Export(PropertyHint.Range, "0.01,1.0,0.01,suffix:m")]
+    public float PidPropotionalGain { get; set; } = 0.8f;
+    [Export(PropertyHint.Range, "0.01,1.0,0.01,suffix:m")]
+    public float PidIntegralGain { get; set; } = 0.1f;
+    [Export(PropertyHint.Range, "0.01,1.0,0.01,suffix:m")]
+    public float PidIntegralSaturation { get; set; } = 1.0f;
+    [Export(PropertyHint.Range, "0.01,1.0,0.01,suffix:m")]
+    public float PidDerivativeGain { get; set; } = 0.2f;
     private Camera3D _camera;
     private CollisionShape3D _bodyCollision;
     private CapsuleShape3D _bodyShape;
+
+    private RayCast3D _rayCast;
+
     private Vector2 _inputDir = Vector2.Zero;
     private bool _xrActive;
 
+    // PID tracking
+    private float valueLast = 0.0f;
+    private bool derivativeInitialised = false;
+    private float integralStored = 0.0f;
+
+    private float _calculatePid(float delta, float currentValue, float targetValue)
+    {
+        float error = currentValue - targetValue;
+
+        // p
+        float p = PidPropotionalGain * error;
+
+        // i
+        integralStored = Math.Clamp(integralStored + (error * delta), -PidIntegralSaturation, PidIntegralSaturation);
+        float i = PidIntegralGain * integralStored;
+
+        // d
+        float valueRateOfChange = (currentValue - valueLast) / delta;
+        valueLast = currentValue;
+        float d = 0f;
+        if (derivativeInitialised)
+        {
+            d = PidDerivativeGain * valueRateOfChange;
+
+        }
+        else
+        {
+            derivativeInitialised = true;
+        }
+
+
+
+        return p + i + d;
+    }
     public override void _Ready()
     {
         // The child XR controller selects the camera before the parent's _Ready runs.
@@ -37,6 +84,7 @@ public partial class Player : CharacterBody3D
         // Shape resources can be shared by scene instances; resize only this player.
         _bodyShape = (CapsuleShape3D)_bodyCollision.Shape.Duplicate();
         _bodyCollision.Shape = _bodyShape;
+        _rayCast = GetNode<RayCast3D>("FloorRayCast");
         if (!_xrActive)
         {
             Input.MouseMode = Input.MouseModeEnum.Captured;
@@ -58,6 +106,15 @@ public partial class Player : CharacterBody3D
         );
         CheckJumpInput();
         ProcessGravity((float)delta);
+
+        // Apply our standing up logic
+        if (_rayCast.IsColliding())
+        {
+            // Get collision point in char local space
+            var point = GlobalTransform.Inverse() * _rayCast.GetCollisionPoint();
+            float pidFactor = _calculatePid((float)delta, point.Y, 0.0f);
+            Velocity += GlobalBasis.Y * pidFactor;
+        }
 
         if (_xrActive && MovementController != null)
         {
@@ -121,6 +178,9 @@ public partial class Player : CharacterBody3D
             _bodyShape.Height = UpperBodyHeight;
         if (_bodyShape.Radius != UpperBodyRadius)
             _bodyShape.Radius = UpperBodyRadius;
+
+        _rayCast.Transform.Origin.Y = playerHeight - UpperBodyHeight;
+        _rayCast.TargetPosition.Y = -_rayCast.Transform.Origin.Y;
         Vector3 position = _bodyCollision.Position;
         position.Y = playerHeight - UpperBodyHeight * 0.5f;
         _bodyCollision.Position = position;
@@ -166,7 +226,7 @@ public partial class Player : CharacterBody3D
 
     private void ProcessGravity(float delta)
     {
-        if (!IsOnFloor())
+        // if (!IsOnFloor())
         {
             Velocity = new Vector3(
                 Velocity.X,
