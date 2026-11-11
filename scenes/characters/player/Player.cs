@@ -1,6 +1,7 @@
 
 using Godot;
 
+[Tool]
 public partial class Player : CharacterBody3D
 {
     private const float MaxAngleLookUp = 1.3F;
@@ -13,6 +14,10 @@ public partial class Player : CharacterBody3D
     [Export] public float RunSpeed { get; set; } = 5.0f;
     [Export] public float WalkSpeed { get; set; } = 3.0f;
     [Export] public XRController3D MovementController { get; set; }
+
+    [Export] public float UpperBodyHeight = 1.0f;
+    [Export] public float UpperBodyRadius = .3f;
+    [Export] public float UpperBodyHeadOffset = .2f;
 
     private Camera3D _camera;
     private CollisionShape3D _bodyCollision;
@@ -111,10 +116,13 @@ public partial class Player : CharacterBody3D
         }
 
         Transform3D cameraTransform = GlobalTransform.AffineInverse() * _camera.GlobalTransform;
-        float playerHeight = Mathf.Max(cameraTransform.Origin.Y + 0.1f, _bodyShape.Radius * 2.0f);
-        _bodyShape.Height = playerHeight;
+        float playerHeight = cameraTransform.Origin.Y + UpperBodyHeadOffset;
+        if (_bodyShape.Height != UpperBodyHeight)
+            _bodyShape.Height = UpperBodyHeight;
+        if (_bodyShape.Radius != UpperBodyRadius)
+            _bodyShape.Radius = UpperBodyRadius;
         Vector3 position = _bodyCollision.Position;
-        position.Y = playerHeight * 0.5f;
+        position.Y = playerHeight - UpperBodyHeight * 0.5f;
         _bodyCollision.Position = position;
     }
 
