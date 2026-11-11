@@ -20,7 +20,7 @@ public partial class Player : CharacterBody3D
     [Export] public float UpperBodyRadius = .3f;
     [Export] public float UpperBodyHeadOffset = .2f;
 
-    [ExportGroup] ("PID", "pid_")
+    [ExportGroup("PID", "Pid")]
     [Export(PropertyHint.Range, "0.01,1.0,0.01,suffix:m")]
     public float PidPropotionalGain { get; set; } = 0.8f;
     [Export(PropertyHint.Range, "0.01,1.0,0.01,suffix:m")]
@@ -179,8 +179,12 @@ public partial class Player : CharacterBody3D
         if (_bodyShape.Radius != UpperBodyRadius)
             _bodyShape.Radius = UpperBodyRadius;
 
-        _rayCast.Transform.Origin.Y = playerHeight - UpperBodyHeight;
-        _rayCast.TargetPosition.Y = -_rayCast.Transform.Origin.Y;
+        Vector3 rayPosition = _rayCast.Position;
+        rayPosition.Y = playerHeight - UpperBodyHeight;
+        _rayCast.Position = rayPosition;
+        Vector3 rayTarget = _rayCast.TargetPosition;
+        rayTarget.Y = -rayPosition.Y;
+        _rayCast.TargetPosition = rayTarget;
         Vector3 position = _bodyCollision.Position;
         position.Y = playerHeight - UpperBodyHeight * 0.5f;
         _bodyCollision.Position = position;
