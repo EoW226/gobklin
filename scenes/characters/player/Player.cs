@@ -1,6 +1,5 @@
 
 using Godot;
-using System;
 
 public partial class Player : CharacterBody3D
 {
@@ -16,15 +15,23 @@ public partial class Player : CharacterBody3D
     [Export] public XRController3D MovementController { get; set; }
 
     private Camera3D _camera;
+    private CollisionShape3D _bodyCollision;
+    private CapsuleShape3D _bodyShape;
     private Vector2 _inputDir = Vector2.Zero;
     private bool _xrActive;
 
     public override void _Ready()
     {
-        _camera = GetNode<Camera3D>("%Camera3D");
-
         // The child XR controller selects the camera before the parent's _Ready runs.
         _xrActive = GetNode<XRCharacterController>("XROrigin3D").IsXRActive;
+        _camera = _xrActive
+            ? GetNode<Camera3D>("XROrigin3D/XRCamera3D")
+            : GetNode<Camera3D>("%Camera3D");
+
+        _bodyCollision = GetNode<CollisionShape3D>("BodyCollisionShape");
+        // Shape resources can be shared by scene instances; resize only this player.
+        _bodyShape = (CapsuleShape3D)_bodyCollision.Shape.Duplicate();
+        _bodyCollision.Shape = _bodyShape;
         if (!_xrActive)
         {
             Input.MouseMode = Input.MouseModeEnum.Captured;
@@ -33,6 +40,11 @@ public partial class Player : CharacterBody3D
 
     public override void _PhysicsProcess(double delta)
     {
+        if (_xrActive)
+        {
+            UpdateBodyHeight();
+        }
+
         _inputDir = Input.GetVector(
             "strafe_left",
             "strafe_right",
@@ -87,6 +99,23 @@ public partial class Player : CharacterBody3D
         }
 
         MoveAndSlide();
+    }
+
+    private void UpdateBodyHeight()
+    {
+        var tracker = XRServer.GetTracker("head") as XRPositionalTracker;
+        var pose = tracker?.GetPose("default");
+        if (pose == null || !pose.HasTrackingData)
+        {
+            return;
+        }
+
+        Transform3D cameraTransform = GlobalTransform.AffineInverse() * _camera.GlobalTransform;
+        float playerHeight = Mathf.Max(cameraTransform.Origin.Y + 0.1f, _bodyShape.Radius * 2.0f);
+        _bodyShape.Height = playerHeight;
+        Vector3 position = _bodyCollision.Position;
+        position.Y = playerHeight * 0.5f;
+        _bodyCollision.Position = position;
     }
 
     public override void _Input(InputEvent @event)
