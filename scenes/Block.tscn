@@ -9,7 +9,6 @@
 [sub_resource type="BoxMesh" id="BoxMesh_qi375"]
 
 [node name="PickableObject" unique_id=1921226924 instance=ExtResource("1_01uos")]
-script = null
 
 [node name="CollisionShape3D" parent="." index="0"]
 shape = SubResource("BoxShape3D_8d6ww")
@@ -19,6 +18,8 @@ mesh = SubResource("BoxMesh_qi375")
 
 [node name="GrabPointHandLeft" parent="." index="2" unique_id=553239236 instance=ExtResource("2_wtxr1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5445268, 0, 0)
+visible = true
 
 [node name="GrabPointHandRight" parent="." index="3" unique_id=751510904 instance=ExtResource("3_p57g7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5664642, 0, 0)
+visible = true
