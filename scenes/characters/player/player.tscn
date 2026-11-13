@@ -3,6 +3,9 @@
 [ext_resource type="Script" uid="uid://ddye7q6tqav7c" path="res://scenes/characters/player/Player.cs" id="1_7uws0"]
 [ext_resource type="Script" uid="uid://srgbt3f6l7h4" path="res://scenes/characters/player/XRCharacterController.cs" id="2_686vu"]
 [ext_resource type="PackedScene" uid="uid://cru6q34ij7gqu" path="res://scenes/characters/player/fade.tscn" id="3_686vu"]
+[ext_resource type="PackedScene" uid="uid://njx823gyk04n" path="res://addons/godot-xr-tools/hands/scenes/highpoly/left_hand.tscn" id="4_6avc5"]
+[ext_resource type="PackedScene" uid="uid://b4ysuy43poobf" path="res://addons/godot-xr-tools/functions/function_pickup.tscn" id="4_hss88"]
+[ext_resource type="PackedScene" uid="uid://raeeicvvindd" path="res://addons/godot-xr-tools/hands/scenes/highpoly/right_hand.tscn" id="6_mk55u"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_686vu"]
 margin = 0.3
@@ -51,13 +54,23 @@ tracker = &"left_hand"
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="XROrigin3D/LeftHand" unique_id=493100512]
 transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+visible = false
 mesh = SubResource("SphereMesh_grdoj")
+
+[node name="LeftHand" parent="XROrigin3D/LeftHand" unique_id=1663070686 instance=ExtResource("4_6avc5")]
+
+[node name="FunctionPickup" parent="XROrigin3D/LeftHand" unique_id=832793478 instance=ExtResource("4_hss88")]
 
 [node name="RightHand" type="XRController3D" parent="XROrigin3D" unique_id=604284715]
 tracker = &"right_hand"
 
 [node name="MeshInstance3D2" type="MeshInstance3D" parent="XROrigin3D/RightHand" unique_id=2022271657]
 transform = Transform3D(0.1, 0, 0, 0, 0.1, 0, 0, 0, 0.1, 0, 0, 0)
+visible = false
 mesh = SubResource("SphereMesh_grdoj")
+
+[node name="RightHand" parent="XROrigin3D/RightHand" unique_id=1248135019 instance=ExtResource("6_mk55u")]
+
+[node name="FunctionPickup" parent="XROrigin3D/RightHand" unique_id=1632909608 instance=ExtResource("4_hss88")]
 
 [node name="FloorRayCast" type="RayCast3D" parent="." unique_id=267733145]
