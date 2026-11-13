@@ -2,7 +2,6 @@
 using System;
 using Godot;
 
-[Tool]
 public partial class Player : CharacterBody3D
 {
     private const float MaxAngleLookUp = 1.3F;

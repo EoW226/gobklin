@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://srgbt3f6l7h4" path="res://scenes/characters/player/XRCharacterController.cs" id="2_686vu"]
 [ext_resource type="PackedScene" uid="uid://cru6q34ij7gqu" path="res://scenes/characters/player/fade.tscn" id="3_686vu"]
 
-[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_bcx1r"]
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_686vu"]
 margin = 0.3
 height = 1.7
 
@@ -18,16 +18,16 @@ albedo_color = Color(1, 1, 1, 0.35686275)
 [sub_resource type="SphereMesh" id="SphereMesh_grdoj"]
 
 [node name="Player" type="CharacterBody3D" unique_id=1329737805 node_paths=PackedStringArray("MovementController")]
-transform = Transform3D(1, 0, 0, 0, 0.9999998, 0, 0, 0, 0.9999999, 0, 0, 0)
 script = ExtResource("1_7uws0")
 MovementController = NodePath("XROrigin3D/RightHand")
 
 [node name="BodyCollisionShape" type="CollisionShape3D" parent="." unique_id=2043269275]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
-shape = SubResource("CapsuleShape3D_bcx1r")
+shape = SubResource("CapsuleShape3D_686vu")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=183089468]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.85, 0)
+layers = 4
 mesh = SubResource("CapsuleMesh_qi375")
 surface_material_override/0 = SubResource("StandardMaterial3D_ngkw7")
 
@@ -42,6 +42,7 @@ script = ExtResource("2_686vu")
 FadeEffect = NodePath("XRCamera3D/fade")
 
 [node name="XRCamera3D" type="XRCamera3D" parent="XROrigin3D" unique_id=851901416]
+cull_mask = 1047555
 
 [node name="fade" parent="XROrigin3D/XRCamera3D" unique_id=643418247 instance=ExtResource("3_686vu")]
 

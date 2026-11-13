@@ -17,4 +17,6 @@ script = ExtResource("1_og3qr")
 _meshInstance3D = NodePath("MeshInstance3D")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1087171171]
+visible = false
+layers = 2
 mesh = SubResource("PlaneMesh_qi375")

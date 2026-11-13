@@ -131,7 +131,7 @@ public partial class XRCharacterController : XROrigin3D
 
     public override void _ExitTree()
     {
-        if (_xrInterface != null)
+        if (IsXRActive)
         {
             _xrInterface.SessionVisible -= _onSessionVisible;
             _xrInterface.PoseRecentered -= _onPoseRecentered;

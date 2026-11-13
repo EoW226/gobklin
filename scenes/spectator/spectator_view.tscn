@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://c4rgnunj6tpps"]
+
+[ext_resource type="Script" uid="uid://btbh6l1pm2xyr" path="res://scenes/spectator/SpectatorView.cs" id="1_q6jog"]
+[ext_resource type="PackedScene" uid="uid://du4iytvqujxe7" path="res://scenes/world/world.tscn" id="1_tm8qe"]
+
+[node name="SpectatorView" type="Control" unique_id=408093430]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_q6jog")
+
+[node name="ThirdPersonCamera" type="Camera3D" parent="." unique_id=1650765535]
+transform = Transform3D(-1, 0, 8.940697e-08, 0, 1, 0, -8.940697e-08, 0, -1, 0, 1.684191, -4.188039)
+cull_mask = 1047557
+
+[node name="Frame" type="ColorRect" parent="." unique_id=1312282475]
+layout_mode = 0
+offset_right = 330.0
+offset_bottom = 195.0
+color = Color(0, 0, 0, 1)
+
+[node name="FirstPersonContainer" type="SubViewportContainer" parent="Frame" unique_id=1683581174]
+layout_mode = 0
+offset_right = 316.0
+offset_bottom = 177.0
+stretch = true
+
+[node name="FirstPersonViewport" type="SubViewport" parent="Frame/FirstPersonContainer" unique_id=1850805151]
+handle_input_locally = false
+size = Vector2i(316, 177)
+render_target_update_mode = 4
+
+[node name="StabilizedCamera" type="Camera3D" parent="Frame/FirstPersonContainer/FirstPersonViewport" unique_id=596810596]
+cull_mask = 1047561
+current = true
+
+[node name="HMD" type="SubViewport" parent="." unique_id=1500236190]
+render_target_update_mode = 4
+
+[node name="World" parent="HMD" unique_id=906285710 instance=ExtResource("1_tm8qe")]
