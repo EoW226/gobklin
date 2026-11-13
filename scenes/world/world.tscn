@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://csjgov3pqdkoj" path="res://scenes/levels/level_01_welcome.tscn" id="2_1fp7r"]
 [ext_resource type="PackedScene" uid="uid://37tccejpw454" path="res://scenes/ui/ui.tscn" id="2_sl2e5"]
 [ext_resource type="PackedScene" uid="uid://21bx30ov1lau" path="res://scenes/Block.tscn" id="3_1fp7r"]
+[ext_resource type="PackedScene" uid="uid://baw15vlkylc8x" path="res://scenes/testPickable.tscn" id="4_6m72w"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_4rhad"]
 sky_horizon_color = Color(0.66224277, 0.6717428, 0.6867428, 1)
@@ -66,3 +67,6 @@ shape = SubResource("BoxShape3D_6m72w")
 
 [node name="PickableObject" parent="." unique_id=1921226924 instance=ExtResource("3_1fp7r")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.64380133, 0.5, -1.7877784)
+
+[node name="PickableObject2" parent="." unique_id=174530679 instance=ExtResource("4_6m72w")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0061035, 0.5300875, -1.5023036)

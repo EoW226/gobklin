@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://baw15vlkylc8x"]
+
+[ext_resource type="PackedScene" uid="uid://c8l60rnugru40" path="res://addons/godot-xr-tools/objects/pickable.tscn" id="1_23tt2"]
+[ext_resource type="PackedScene" uid="uid://ctw7nbntd5pcj" path="res://addons/godot-xr-tools/objects/grab_points/grab_point_hand_right.tscn" id="2_q4e3p"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ngkw7"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_qi375"]
+
+[node name="PickableObject" unique_id=174530679 instance=ExtResource("1_23tt2")]
+
+[node name="CollisionShape3D" parent="." index="0"]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0, 0)
+shape = SubResource("CylinderShape3D_ngkw7")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." index="1" unique_id=1536670200]
+transform = Transform3D(0.3, 0, 0, 0, 0.3, 0, 0, 0, 0.3, 0, 0, 0)
+mesh = SubResource("CylinderMesh_qi375")
+
+[node name="GrabPointHandRight" parent="." index="2" unique_id=889314974 instance=ExtResource("2_q4e3p")]
+transform = Transform3D(-0.014331847, -0.9998973, 0, 0.9998973, -0.014331847, 0, 0, 0, 1, 0, 0.29463923, -0.10414177)
+visible = true
