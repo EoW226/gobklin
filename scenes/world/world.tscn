@@ -19,6 +19,10 @@ tonemap_mode = 2
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1fp7r"]
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_sl2e5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_6m72w"]
+
 [node name="World" type="Node3D" unique_id=906285710]
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=915396933]
@@ -45,6 +49,16 @@ shape = SubResource("BoxShape3D_1fp7r")
 transform = Transform3D(1, 0, 0, 0, 0.24292174, 0, 0, 0, 1, -0.041814864, 0.28999162, -6.5331907)
 mesh = SubResource("BoxMesh_sl2e5")
 
+[node name="StaticBody3D" type="StaticBody3D" parent="MeshInstance3D2" unique_id=1866165647]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MeshInstance3D2/StaticBody3D" unique_id=2107395636]
+shape = SubResource("BoxShape3D_sl2e5")
+
 [node name="MeshInstance3D3" type="MeshInstance3D" parent="." unique_id=275407859]
 transform = Transform3D(1, 0, 0, 0, 0.30245104, 0, 0, 0, 1, -0.041814864, 0.558298, -7.4968243)
 mesh = SubResource("BoxMesh_sl2e5")
+
+[node name="StaticBody3D" type="StaticBody3D" parent="MeshInstance3D3" unique_id=1020535910]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="MeshInstance3D3/StaticBody3D" unique_id=1512846256]
+shape = SubResource("BoxShape3D_6m72w")
