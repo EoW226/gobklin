@@ -41,3 +41,13 @@ current = true
 render_target_update_mode = 4
 
 [node name="World" parent="HMD" unique_id=906285710 instance=ExtResource("1_tm8qe")]
+
+[node name="FOVSlider" type="HSlider" parent="." unique_id=2057495228]
+layout_mode = 0
+offset_left = 79.0
+offset_top = 201.0
+offset_right = 236.0
+offset_bottom = 217.0
+min_value = 60.0
+max_value = 120.0
+value = 60.0

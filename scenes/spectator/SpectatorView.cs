@@ -7,6 +7,10 @@ public partial class SpectatorView : Control
 	private SubViewport _hmdViewport;
 	private Camera3D _targetCamera;
 
+	private void OnFovChanged(double value)
+	{
+		_previewCamera.Fov = (float)value;
+	}
 	public override void _Ready()
 	{
 		_thirdPersonCamera = GetNode<Camera3D>("ThirdPersonCamera");
@@ -32,6 +36,10 @@ public partial class SpectatorView : Control
 
 		// Start the preview at the player's camera instead of at the origin.
 		_previewCamera.GlobalTransform = _targetCamera.GlobalTransform;
+
+		var fovSlider = GetNode<HSlider>("FOVSlider");
+		fovSlider.SetValueNoSignal(_previewCamera.Fov);
+		fovSlider.ValueChanged += OnFovChanged;
 	}
 
 	public override void _Input(InputEvent @event)
